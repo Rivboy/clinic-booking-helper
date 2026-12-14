@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Clinic Booking Helper Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef4f1; --surface:#ffffff; --surface2:#e3efe9; --ink:#10231c; --dim:#4d665c;
+  --accent:#0b6e4f; --accent2:#0a5c42; --on-accent:#fff; --line:#cfe0d7;
+  --amber:#9a6206; --amber-soft:#fdf0d3; --red:#b3261e; --red-soft:#fdecea;
+  --blue:#175cd3; --blue-soft:#e8effd; --shadow:0 10px 30px rgba(16,55,42,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0c1713;--surface:#14231d;--surface2:#1a2e26;--ink:#e8f2ed;--dim:#a7bfb4;
+  --accent:#2fbf8f;--accent2:#25a579;--on-accent:#06231a;--line:#29453a;
+  --amber:#f2c14e;--amber-soft:#3a2f10;--red:#ff9d97;--red-soft:#3d1a17;
+  --blue:#8db4ff;--blue-soft:#182a4a;--shadow:0 10px 30px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+a{color:var(--accent);font-weight:600}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+.hero{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border-radius:24px;
+  padding:28px 24px;box-shadow:var(--shadow)}
+@media(prefers-color-scheme:dark){.hero{color:#eafff5}}
+.hero h1{font-family:Fraunces,Georgia,serif;font-size:clamp(30px,6vw,48px);line-height:1.05;margin:0 0 10px}
+.hero p{margin:0;max-width:640px;font-size:17px;line-height:1.5;opacity:.95}
+.hero .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hero .stat{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  border-radius:14px;padding:10px 14px;font-weight:700}
+.hero .stat small{display:block;font-weight:500;opacity:.9}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:6px;margin:20px 0;position:sticky;top:10px;z-index:5;box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 6px;
+  font-weight:700;color:var(--dim);font-size:15px}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.badge{display:inline-flex;min-width:24px;justify-content:center;border-radius:999px;
+  background:var(--amber-soft);color:var(--amber);padding:1px 7px;font-size:13px;margin-left:5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+h2{font-family:Fraunces,Georgia,serif;font-size:28px;margin:0 0 6px}
+.sub{color:var(--dim);margin:0 0 20px;line-height:1.5}
+label{display:block;font-weight:700;margin:18px 0 8px}
+label:first-of-type{margin-top:0}
+select,input[type=text],input[type=tel],input[type=search],textarea{width:100%;padding:13px 14px;
+  border:1.5px solid var(--line);border-radius:12px;background:var(--surface);min-height:48px}
+textarea{min-height:76px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media(max-width:640px){.days{grid-template-columns:repeat(4,1fr)}}
+.day,.slot{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 4px;font-weight:700}
+.day small{display:block;color:var(--dim);font-weight:600}
+.day[aria-pressed="true"],.slot[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.day[aria-pressed="true"] small{color:var(--on-accent)}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.slots{grid-template-columns:repeat(3,1fr)}}
+.slot small{display:block;font-weight:600;font-size:12px;color:var(--dim)}
+.slot[aria-pressed="true"] small{color:var(--on-accent)}
+.slot:disabled{opacity:.45;cursor:not-allowed}
+.primary{width:100%;border:0;background:var(--accent);color:var(--on-accent);border-radius:14px;
+  padding:16px;font-size:17px;font-weight:800;margin-top:24px}
+.primary:hover{background:var(--accent2)}
+.error{display:none;background:var(--red-soft);color:var(--red);border-radius:12px;padding:12px 14px;margin-top:16px;font-weight:600}
+.success{border:2px solid var(--accent);background:var(--surface2);border-radius:18px;padding:20px;margin-top:22px}
+.success h3{margin:0 0 8px;font-size:22px}
+.ref{font-size:26px;font-weight:800;letter-spacing:2px}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.dl button,.dl a{border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);
+  border-radius:12px;padding:11px 16px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.toolbar{display:grid;grid-template-columns:1fr 220px;gap:12px;margin-bottom:18px}
+@media(max-width:640px){.toolbar{grid-template-columns:1fr}}
+.clinics{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+@media(max-width:380px){.clinics{grid-template-columns:1fr}}
+.clinic{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column}
+.clinic h3{margin:0 0 4px;font-size:19px;line-height:1.3}
+.meta{color:var(--dim);font-size:14px;line-height:1.55}
+.meta p{margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{background:var(--surface2);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.clinic .actions{margin-top:auto;padding-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.use{border:0;background:var(--accent);color:var(--on-accent);border-radius:11px;padding:11px 15px;font-weight:800}
+.src{font-size:13px;color:var(--dim)}
+.desk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+@media(max-width:640px){.desk-stats{grid-template-columns:1fr 1fr 1fr;gap:8px}}
+.dstat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.dstat b{font-size:30px;display:block}
+.dstat span{color:var(--dim);font-weight:600;font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filters button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:700}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.booking{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
+.booking .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start}
+.booking h3{margin:0;font-size:18px}
+.pill{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
+.pill.pending{background:var(--amber-soft);color:var(--amber)}
+.pill.confirmed{background:var(--blue-soft);color:var(--blue)}
+.pill.done{background:var(--surface2);color:var(--accent)}
+.pill.cancelled{background:var(--red-soft);color:var(--red)}
+.booking .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.booking .acts button,.booking .acts a{border:1.5px solid var(--line);background:var(--surface);
+  border-radius:11px;padding:10px 14px;font-weight:700;text-decoration:none;color:var(--ink);
+  display:inline-flex;align-items:center;min-height:44px}
+.booking .acts .go{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.resched{display:none;gap:10px;margin-top:14px;flex-wrap:wrap}
+.resched.open{display:flex}
+.resched select{width:auto;flex:1;min-width:150px}
+.empty{text-align:center;color:var(--dim);padding:40px 16px;background:var(--surface);
+  border:1px dashed var(--line);border-radius:18px}
+.note{color:var(--dim);font-size:14px;line-height:1.6;margin-top:26px}
+.hidden{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <h1>Book a clinic visit, without the phone tag.</h1>
+    <p>Pick a real Nigerian clinic, choose a day and time, and get a reference code.
+       The clinic desk sees every request in one list — confirm, reschedule, or send a WhatsApp reminder in one tap.</p>
+    <div class="stats">
+      <div class="stat">12<small>real clinics listed</small></div>
+      <div class="stat">10<small>cities across Nigeria</small></div>
+      <div class="stat">1 tap<small>WhatsApp reminder</small></div>
+    </div>
+  </section>
+
+  <p role="note" style="background:var(--amber-soft);color:var(--amber);border-radius:14px;padding:13px 16px;font-weight:700;margin:18px 0 0">
+    Demo for Syntax Hacks — try the full flow, but requests stay on this page and are not sent to the listed clinics.
+    To book for real, contact the clinic directly.</p>
+
+  <nav class="tabs" aria-label="Views">
+    <button id="tab-book" aria-pressed="true">Book a visit</button>
+    <button id="tab-clinics" aria-pressed="false">Clinics</button>
+    <button id="tab-desk" aria-pressed="false">Clinic desk<span class="badge" id="waiting-badge">0</span></button>
+  </nav>
+
+  <!-- BOOK -->
+  <section id="view-book" class="card">
+    <h2>Request an appointment</h2>
+    <p class="sub">In the live version the clinic confirms your slot; here you get a reference code and can watch the request land on the clinic desk.</p>
+    <form id="book-form" novalidate>
+      <label for="f-clinic">Clinic</label>
+      <select id="f-clinic"></select>
+      <p class="meta" id="clinic-summary"></p>
+
+      <label>Day</label>
+      <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+
+      <label>Time</label>
+      <div class="slots" id="slots" role="group" aria-label="Choose a time"></div>
+
+      <div class="grid2">
+        <div>
+          <label for="f-service">Kind of visit</label>
+          <select id="f-service"></select>
+        </div>
+        <div>
+          <label for="f-name">Your name</label>
+          <input id="f-name" type="text" autocomplete="name" placeholder="e.g. Adaeze Okafor">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="f-phone">Phone / WhatsApp number</label>
+          <input id="f-phone" type="tel" autocomplete="tel" placeholder="e.g. 0803 123 4567">
+        </div>
+        <div>
+          <label for="f-note">Anything the clinic should know? (optional)</label>
+          <input id="f-note" type="text" placeholder="e.g. First visit, bringing my card">
+        </div>
+      </div>
+      <div class="error" id="form-error" role="alert"></div>
+      <button class="primary" type="submit">Request this appointment</button>
+    </form>
+    <div id="confirmation"></div>
+  </section>
+
+  <!-- CLINICS -->
+  <section id="view-clinics" class="hidden">
+    <div class="toolbar">
+      <input type="search" id="clinic-search" placeholder="Search clinics, cities or services…" aria-label="Search clinics">
+      <select id="city-filter" aria-label="Filter by city"><option value="">All cities</option></select>
+    </div>
+    <div class="clinics" id="clinic-list"></div>
+    <p class="note">Clinic details were gathered from each facility's published website on 14 December 2026.
+      Where a detail was not published, or sources disagreed, it is left out rather than guessed.
+      Always confirm opening hours with the clinic before travelling, and call your local emergency
+      number (112 in Nigeria) in an emergency — do not wait for an appointment.</p>
+  </section>
+
+  <!-- DESK -->
+  <section id="view-desk" class="hidden">
+    <div class="desk-stats">
+      <div class="dstat"><b id="st-waiting">0</b><span>Waiting</span></div>
+      <div class="dstat"><b id="st-today">0</b><span>Visits today</span></div>
+      <div class="dstat"><b id="st-upcoming">0</b><span>Confirmed ahead</span></div>
+    </div>
+    <div class="filters" id="desk-filters" role="group" aria-label="Filter bookings">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="pending" aria-pressed="false">Waiting</button>
+      <button data-f="confirmed" aria-pressed="false">Confirmed</button>
+      <button data-f="done" aria-pressed="false">Done</button>
+      <button data-f="cancelled" aria-pressed="false">Cancelled</button>
+    </div>
+    <div id="booking-list"></div>
+    <p class="note">Demo desk: the three sample requests below are examples so you can try confirming,
+      rescheduling and reminding. Bookings you make in this demo stay on this page only.</p>
+  </section>
+</main>
+
+<script>
+var CLINICS = [{"name": "Evercare Hospital Lekki", "type": "Private tertiary hospital", "city": "Lagos", "state": "Lagos State", "address": "Plot 1, Admiralty Way, Lekki Phase 1, Lagos", "phone": "0813 985 0710", "email": "", "website": "https://evercare.ng/", "hours": "24/7 emergency care", "about": "165-bed multi-specialty tertiary hospital in Lekki for specialised medical and surgical care.", "note": "Emergencies: 07000 2255 345 · WhatsApp: 0810 7161 797", "sourceUrl": "https://evercare.ng/", "sourceLabel": "evercare.ng", "services": ["Mother & child care (NICU/PICU)", "Cardiac sciences", "Oncology", "Minimal-access surgery", "Emergency & ambulance", "Physiotherapy", "Home care"]}, {"name": "Iwosan Lagoon Hospitals, Ikoyi", "type": "Private multi-specialist hospital", "city": "Lagos", "state": "Lagos State", "address": "17b Bourdillon Road, Ikoyi, Lagos", "phone": "+234 707 112 4099", "email": "ikoyipcs@lagoonhospitals.com", "website": "https://www.lagoonhospitals.com/our-facilities/ikoyi/", "hours": "Critical care team available round the clock", "about": "JCI Gold Seal multi-specialist hospital in Ikoyi, a centre of excellence for critical care and advanced surgery.", "note": "Other lines: +234 708 639 3027, +234 708 060 9000", "sourceUrl": "https://www.lagoonhospitals.com/our-facilities/ikoyi/", "sourceLabel": "lagoonhospitals.com", "services": ["Neurosurgery", "Orthopaedics", "Urology", "General surgery", "Critical care & emergency (ICU/HDU)", "Internal medicine", "Dialysis", "Paediatrics", "Obstetrics & gynaecology", "ENT"]}, {"name": "National Hospital Abuja", "type": "Federal tertiary hospital", "city": "Abuja", "state": "FCT", "address": "Plot 132, Central Business District (Phase II), PMB 425, Garki, Abuja", "phone": "0809 752 0012", "email": "contact@nationalhospital.gov.ng", "website": "https://nationalhospital.gov.ng/", "hours": "24/7 emergency services", "about": "Federal specialist hospital in central Abuja with 40 departments and 24/7 emergency services.", "note": "National emergency number: 112", "sourceUrl": "https://nationalhospital.gov.ng/", "sourceLabel": "nationalhospital.gov.ng", "services": ["Accident & emergency", "Family medicine", "Internal medicine", "Obstetrics & gynaecology", "Paediatrics", "Surgery", "Oncology & radiotherapy", "IVF", "Dental", "ENT", "Psychiatry", "Radiology"]}, {"name": "Cedarcrest Hospitals, Abuja", "type": "Private hospital", "city": "Abuja", "state": "FCT", "address": "No. 2, Sam Mbakwe Street, Gudu District, Apo, Abuja", "phone": "0700 303 0404", "email": "customerservicecentre@cedarcresthospitals.com", "website": "https://cedarcresthospitals.com/", "hours": "Open 24 hours, Monday to Sunday", "about": "Hospital group running for over 17 years, with Abuja sites at Gudu/Apo and Gwarinpa.", "note": "Also: 0702 620 4571. Another Abuja site: No. 10 Sheik Ismail Street, Gwarinpa.", "sourceUrl": "https://cedarcresthospitals.com/contact-us/", "sourceLabel": "cedarcresthospitals.com", "services": ["Cath lab (heart procedures)", "Advanced spine surgery", "Specialised orthopaedics", "Limb deformity correction"]}, {"name": "University of Port Harcourt Teaching Hospital", "type": "Federal teaching hospital", "city": "Port Harcourt", "state": "Rivers State", "address": "East-West Road, opposite Alakahia Junction, Alakahia, Port Harcourt (PMB 6173)", "phone": "+234 701 020 7377", "email": "", "website": "https://www.upth.gov.ng/contactus.php", "hours": "Open 24 hours daily; outpatient Mon–Fri 8am–6pm, Sat 9am–2pm", "about": "Federal teaching and referral hospital on East-West Road, Alakahia, open 24 hours daily.", "note": "Emergency line: +234 818 269 2056", "sourceUrl": "https://www.upth.gov.ng/contactus.php", "sourceLabel": "upth.gov.ng", "services": ["Accident & emergency", "General surgery", "Orthopaedics & trauma", "Internal medicine", "Obstetrics & gynaecology", "Paediatrics", "Intensive care", "Ophthalmology", "ENT", "Psychiatry", "Dental", "Radiology"]}, {"name": "University College Hospital, Ibadan", "type": "Teaching hospital", "city": "Ibadan", "state": "Oyo State", "address": "Queen Elizabeth Road, Oritamefa, Ibadan", "phone": "0813 173 3447", "email": "info@uch-ibadan.org.ng", "website": "https://uch-ibadan.org.ng/", "hours": "Open 24 hours, every day", "about": "Flagship tertiary hospital in Ibadan for specialist care, training and research.", "note": "Also: 0813 173 4161", "sourceUrl": "https://uch-ibadan.org.ng/key-contacts/", "sourceLabel": "uch-ibadan.org.ng", "services": ["Accident & emergency", "General medicine", "Geriatric care", "Cardiothoracic surgery", "Laparoscopy", "Nuclear medicine", "Radiology", "Private suites"]}, {"name": "University of Nigeria Teaching Hospital", "type": "Federal teaching hospital", "city": "Enugu", "state": "Enugu State", "address": "Ituku-Ozalla, Enugu (PMB 01129)", "phone": "", "email": "", "website": "", "hours": "Emergency department; listed as open 24/7", "about": "Federal tertiary teaching and referral hospital at Ituku-Ozalla serving south-eastern Nigeria.", "note": "Phone numbers differ between online directories, so none is shown here — check the source before calling.", "sourceUrl": "https://www.finelib.com/listing/University-of-Nigeria-Teaching-Hospital/7448", "sourceLabel": "finelib.com directory", "services": ["Cardiology", "Paediatrics", "Obstetrics & gynaecology", "Ophthalmology", "Dentistry", "Physiotherapy", "Emergency care", "Diagnostics", "Cancer centre", "ENT", "Radiology"]}, {"name": "Aminu Kano Teaching Hospital", "type": "Federal teaching hospital", "city": "Kano", "state": "Kano State", "address": "No. 1 Zaria Road, Kano (PMB 3452)", "phone": "0812 892 9195", "email": "info@akth.gov.ng", "website": "https://akth.gov.ng/", "hours": "", "about": "500-bed general teaching hospital and clinical home of Bayero University's medical faculty.", "note": "", "sourceUrl": "https://akth.gov.ng/", "sourceLabel": "akth.gov.ng", "services": ["General teaching hospital care", "Psychiatry", "Emergency care"]}, {"name": "University of Benin Teaching Hospital", "type": "Teaching hospital", "city": "Benin City", "state": "Edo State", "address": "Km 10, Benin–Lagos Express Road, Ugbowo, Benin City", "phone": "0913 300 0051", "email": "info@ubth.org", "website": "https://ubth.org/", "hours": "Emergency care 24/7; clinics Mon–Fri 8am–4pm", "about": "Leading tertiary teaching hospital in Ugbowo, Benin City, established in 1973.", "note": "Information desk also: 0913 400 0053 · Emergency room: 0905 749 3732", "sourceUrl": "https://ubth.org/", "sourceLabel": "ubth.org", "services": ["Accident & emergency", "Intensive care", "General surgery", "Orthopaedics", "Internal medicine & cardiology", "Obstetrics & gynaecology", "Paediatrics & neonatology", "Oncology & radiotherapy", "Radiology", "Psychiatry", "Dental", "Family medicine"]}, {"name": "Jos University Teaching Hospital", "type": "Teaching hospital", "city": "Jos", "state": "Plateau State", "address": "Katon Rikkos, Jos (PMB 2076)", "phone": "+234 913 383 8870", "email": "info@juth.gov.ng", "website": "https://juth.gov.ng/", "hours": "24-hour emergency; outpatient Mon–Fri 8am–4pm", "about": "Teaching hospital at Katon Rikkos, Jos, offering comprehensive health services and medical training.", "note": "", "sourceUrl": "https://juth.gov.ng/", "sourceLabel": "juth.gov.ng", "services": ["Emergency care", "Maternity", "Surgery", "Laboratory", "Radiology", "Inpatient care", "Outpatient clinics", "Paediatric outpatient"]}, {"name": "University of Calabar Teaching Hospital", "type": "Teaching hospital", "city": "Calabar", "state": "Cross River State", "address": "UNICAL Hotel Road, off Airport Road, by CUDA, Calabar", "phone": "0806 672 2346", "email": "info@ucthcalabar.gov.ng", "website": "https://www.ucthcalabar.gov.ng/public/about", "hours": "24/7 emergency support; admin Mon–Fri 8am–4pm", "about": "Foremost tertiary hospital in Calabar for healthcare, education and research.", "note": "Accident & emergency: 0802 431 0194", "sourceUrl": "https://www.ucthcalabar.gov.ng/public/about", "sourceLabel": "ucthcalabar.gov.ng", "services": ["Internal medicine", "Surgery", "Paediatrics", "Obstetrics & gynaecology", "Radiology", "Laboratory medicine", "Dentistry", "Emergency care"]}, {"name": "University of Ilorin Teaching Hospital", "type": "Teaching hospital", "city": "Ilorin", "state": "Kwara State", "address": "Old Jebba Road, Oke-Ose, Ilorin (PMB 1459)", "phone": "0805 576 3942", "email": "info@uithilorin.org.ng", "website": "https://www.uithilorin.org.ng/contact/", "hours": "Accident & emergency open 24 hours daily; outpatient Mon–Fri 8am–4pm", "about": "Teaching hospital in Ilorin with 24-hour accident & emergency and broad clinical departments.", "note": "Also: 0813 787 5019 · Visiting hours daily 4–6pm", "sourceUrl": "https://www.uithilorin.org.ng/contact/", "sourceLabel": "uithilorin.org.ng", "services": ["Internal medicine", "Family medicine", "Psychiatry", "Dermatology", "Oncology & radiotherapy", "General surgery", "Orthopaedics", "Ophthalmology", "ENT", "Dental", "Obstetrics & gynaecology", "Paediatrics", "Radiology", "Physiotherapy"]}];
+var SERVICES = ["General consultation","Follow-up visit","Blood pressure check","Child health visit","Antenatal visit","Lab test"];
+var SLOTS = ["08:00","09:00","10:00","11:00","12:00","14:00","15:00","16:00"];
+var CAPACITY = 2;
+
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d;}
+function prettyDate(s){return new Date(s+"T12:00:00").toLocaleDateString("en-NG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
+function timeLabel(t){var h=+t.slice(0,2),m=t.slice(3);var ap=h>=12?"pm":"am";var h12=h%12||12;return h12+":"+m+" "+ap;}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function waNumber(phone){var d=String(phone||"").replace(/\D/g,"");if(d.indexOf("0")===0)d="234"+d.slice(1);return d;}
+function makeRef(){var a="ABCDEFGHJKMNPQRSTUVWXYZ23456789",c="";for(var i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return "CB-"+c;}
+
+var bookings = [
+  {id:1,reference:"CB-DEMO1",patientName:"Adaeze Okafor (sample)",clinicName:CLINICS[4].name,phone:"0803 000 0001",
+   service:"Antenatal visit",visitDate:iso(addDays(0)),visitTime:"10:00",note:"First antenatal visit",status:"pending"},
+  {id:2,reference:"CB-DEMO2",patientName:"Tunde Bello (sample)",clinicName:CLINICS[0].name,phone:"0803 000 0002",
+   service:"Blood pressure check",visitDate:iso(addDays(1)),visitTime:"09:00",note:"",status:"confirmed"},
+  {id:3,reference:"CB-DEMO3",patientName:"Fatima Yusuf (sample)",clinicName:CLINICS[2].name,phone:"0803 000 0003",
+   service:"General consultation",visitDate:iso(addDays(2)),visitTime:"14:00",note:"Bringing previous test results",status:"pending"}
+];
+var nextId = 4;
+var selectedDate = iso(addDays(1));
+var selectedTime = null;
+var deskFilter = "all";
+
+/* ---------- tabs ---------- */
+var views = {book:"view-book",clinics:"view-clinics",desk:"view-desk"};
+function showTab(name){
+  Object.keys(views).forEach(function(k){
+    document.getElementById(views[k]).classList.toggle("hidden",k!==name);
+    document.getElementById("tab-"+k).setAttribute("aria-pressed",k===name?"true":"false");
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+["book","clinics","desk"].forEach(function(k){
+  document.getElementById("tab-"+k).addEventListener("click",function(){showTab(k);});
+});
+
+/* ---------- booking form ---------- */
+var clinicSel = document.getElementById("f-clinic");
+CLINICS.forEach(function(c,i){
+  var o=document.createElement("option");o.value=i;o.textContent=c.name+" — "+c.city;clinicSel.appendChild(o);
+});
+clinicSel.value = 4; /* Port Harcourt default */
+var serviceSel = document.getElementById("f-service");
+SERVICES.forEach(function(s){var o=document.createElement("option");o.textContent=s;serviceSel.appendChild(o);});
+
+function clinicSummary(){
+  var c=CLINICS[+clinicSel.value];
+  document.getElementById("clinic-summary").innerHTML =
+    esc(c.address)+(c.phone?" · "+esc(c.phone):"")+(c.hours?"<br>"+esc(c.hours):"");
+}
+clinicSel.addEventListener("change",clinicSummary);
+clinicSummary();
+
+function slotState(date,time){
+  var now=new Date();
+  if(new Date(date+"T"+time+":00")<=now) return "passed";
+  var same=bookings.filter(function(b){return b.visitDate===date&&b.visitTime===time;});
+  if(same.filter(function(b){return b.status==="confirmed";}).length>=CAPACITY) return "booked";
+  if(same.some(function(b){return b.status==="pending";})) return "requested";
+  return "free";
+}
+function renderDays(){
+  var box=document.getElementById("days");box.innerHTML="";
+  var shown=0;
+  for(var i=0;shown<12&&i<21;i++){
+    if(addDays(i).getDay()===0) continue;
+    shown++;
+    (function(d){
+      var s=iso(d);
+      var b=document.createElement("button");b.type="button";b.className="day";
+      b.setAttribute("aria-pressed",s===selectedDate?"true":"false");
+      b.innerHTML="<small>"+d.toLocaleDateString("en-NG",{weekday:"short"})+"</small>"+d.getDate()+
+        "<small>"+d.toLocaleDateString("en-NG",{month:"short"})+"</small>";
+      b.addEventListener("click",function(){selectedDate=s;selectedTime=null;renderDays();renderSlots();});
+      box.appendChild(b);
+    })(addDays(i));
+  }
+}
+function renderSlots(){
+  var box=document.getElementById("slots");box.innerHTML="";
+  var isSat=new Date(selectedDate+"T12:00:00").getDay()===6;
+  SLOTS.filter(function(t){return !isSat||t<="12:00";}).forEach(function(t){
+    var st=slotState(selectedDate,t);
+    var b=document.createElement("button");b.type="button";b.className="slot";
+    b.setAttribute("aria-pressed",t===selectedTime?"true":"false");
+    b.disabled = (st==="passed"||st==="booked");
+    b.innerHTML=timeLabel(t)+"<small>"+(st==="passed"?"Passed":st==="booked"?"Fully booked":st==="requested"?"Requested":"Available")+"</small>";
+    b.addEventListener("click",function(){selectedTime=t;renderSlots();});
+    box.appendChild(b);
+  });
+}
+renderDays();renderSlots();
+
+document.getElementById("book-form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var err=document.getElementById("form-error");
+  var name=document.getElementById("f-name").value.trim();
+  var phone=document.getElementById("f-phone").value.trim();
+  var problems=[];
+  if(!selectedTime) problems.push("choose a time");
+  if(name.length<2) problems.push("enter your name");
+  if(phone.replace(/\D/g,"").length<7) problems.push("enter a valid phone number");
+  if(problems.length){
+    err.textContent="Please "+problems.join(", ")+".";err.style.display="block";return;
+  }
+  err.style.display="none";
+  var clinic=CLINICS[+clinicSel.value];
+  var b={id:nextId++,reference:makeRef(),patientName:name,clinicName:clinic.name,phone:phone,
+    service:serviceSel.value,visitDate:selectedDate,visitTime:selectedTime,
+    note:document.getElementById("f-note").value.trim(),status:"pending"};
+  bookings.push(b);
+  renderSlots();renderDesk();
+  var conf=document.getElementById("confirmation");
+  conf.innerHTML='<div class="success"><h3>Request sent ✓</h3>'+
+    '<p>'+esc(b.service)+' at <strong>'+esc(b.clinicName)+'</strong><br>'+
+    esc(prettyDate(b.visitDate))+' at '+esc(timeLabel(b.visitTime))+'</p>'+
+    '<p>Your reference code<br><span class="ref">'+esc(b.reference)+'</span></p>'+
+    '<p class="meta">Status: waiting. Open the Clinic desk tab to confirm it the way clinic staff would.</p>'+
+    '<div class="dl"><button type="button" id="ics-btn">Add to calendar (.ics)</button>'+
+    (clinic.phone?'<a target="_blank" rel="noopener" href="https://wa.me/'+waNumber(clinic.phone)+
+      '?text='+encodeURIComponent("Hello "+clinic.name+", I just requested an appointment ("+b.reference+") for "+
+      prettyDate(b.visitDate)+" at "+timeLabel(b.visitTime)+". My name is "+name+".")+'">Message the clinic on WhatsApp</a>':"")+
+    '</div></div>';
+  document.getElementById("ics-btn").addEventListener("click",function(){downloadIcs(b,clinic);});
+  conf.scrollIntoView({behavior:"smooth",block:"center"});
+});
+
+function downloadIcs(b,clinic){
+  function stamp(date,time){return date.replace(/-/g,"")+"T"+time.replace(":","")+"00";}
+  var endH=String(+b.visitTime.slice(0,2)+1).padStart(2,"0")+":"+b.visitTime.slice(3);
+  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Clinic Booking Helper//EN","BEGIN:VEVENT",
+    "UID:"+b.reference+"@clinic-booking-helper","DTSTART:"+stamp(b.visitDate,b.visitTime),
+    "DTEND:"+stamp(b.visitDate,endH),
+    "SUMMARY:"+b.service+" — "+b.clinicName,
+    "LOCATION:"+clinic.address,
+    "DESCRIPTION:Appointment reference "+b.reference+". Please arrive 15 minutes early.",
+    "BEGIN:VALARM","TRIGGER:-PT2H","ACTION:DISPLAY","DESCRIPTION:Clinic visit reminder","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
+  a.download="clinic-visit-"+b.reference+".ics";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+
+/* ---------- clinics directory ---------- */
+var citySel=document.getElementById("city-filter");
+Array.from(new Set(CLINICS.map(function(c){return c.city;}))).sort().forEach(function(city){
+  var o=document.createElement("option");o.textContent=city;citySel.appendChild(o);
+});
+function renderClinics(){
+  var q=document.getElementById("clinic-search").value.trim().toLowerCase();
+  var city=citySel.value;
+  var list=CLINICS.map(function(c,i){return{c:c,i:i};}).filter(function(x){
+    if(city&&x.c.city!==city)return false;
+    if(!q)return true;
+    var hay=(x.c.name+" "+x.c.city+" "+x.c.state+" "+x.c.type+" "+(x.c.services||[]).join(" ")).toLowerCase();
+    return hay.indexOf(q)>-1;
+  });
+  var box=document.getElementById("clinic-list");
+  if(!list.length){box.innerHTML='<div class="empty">No clinic matches that search yet.</div>';return;}
+  box.innerHTML=list.map(function(x){
+    var c=x.c;
+    return '<article class="clinic"><h3>'+esc(c.name)+'</h3>'+
+      '<div class="meta"><p><strong>'+esc(c.city)+', '+esc(c.state)+'</strong> · '+esc(c.type)+'</p>'+
+      '<p>'+esc(c.about)+'</p>'+
+      '<p>📍 '+esc(c.address)+'</p>'+
+      (c.phone?'<p>📞 <a href="tel:'+esc(c.phone.replace(/[^+\d]/g,""))+'">'+esc(c.phone)+'</a></p>':"")+
+      (c.email?'<p>✉️ <a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a></p>':"")+
+      (c.hours?'<p>🕐 '+esc(c.hours)+'</p>':"")+
+      (c.note?'<p>'+esc(c.note)+'</p>':"")+'</div>'+
+      '<div class="chips">'+(c.services||[]).slice(0,6).map(function(s){return '<span class="chip">'+esc(s)+'</span>';}).join("")+'</div>'+
+      '<div class="actions"><button class="use" data-use="'+x.i+'">Use for bookings</button>'+
+      (c.website?'<a target="_blank" rel="noopener" href="'+esc(c.website)+'">Website</a>':"")+
+      '<span class="src">Source: <a target="_blank" rel="noopener" href="'+esc(c.sourceUrl)+'">'+esc(c.sourceLabel)+'</a></span></div></article>';
+  }).join("");
+  box.querySelectorAll("[data-use]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      clinicSel.value=btn.getAttribute("data-use");clinicSummary();showTab("book");
+    });
+  });
+}
+document.getElementById("clinic-search").addEventListener("input",renderClinics);
+citySel.addEventListener("change",renderClinics);
+renderClinics();
+
+/* ---------- clinic desk ---------- */
+var STATUS_LABEL={pending:"Waiting",confirmed:"Confirmed",done:"Done",cancelled:"Cancelled"};
+document.getElementById("desk-filters").addEventListener("click",function(e){
+  var btn=e.target.closest("button");if(!btn)return;
+  deskFilter=btn.getAttribute("data-f");
+  this.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b===btn?"true":"false");});
+  renderDesk();
+});
+function reminderLink(b){
+  var msg="Hello "+b.patientName.replace(" (sample)","")+", this is a reminder about your "+
+    b.service.toLowerCase()+" at "+b.clinicName+" on "+prettyDate(b.visitDate)+" at "+
+    timeLabel(b.visitTime)+". Your reference is "+b.reference+". Please arrive 15 minutes early.";
+  return "https://wa.me/"+waNumber(b.phone)+"?text="+encodeURIComponent(msg);
+}
+function renderDesk(){
+  var today=iso(new Date());
+  var waiting=bookings.filter(function(b){return b.status==="pending";}).length;
+  document.getElementById("st-waiting").textContent=waiting;
+  document.getElementById("waiting-badge").textContent=waiting;
+  document.getElementById("st-today").textContent=bookings.filter(function(b){
+    return b.visitDate===today&&(b.status==="pending"||b.status==="confirmed");}).length;
+  document.getElementById("st-upcoming").textContent=bookings.filter(function(b){
+    return b.status==="confirmed"&&b.visitDate>=today;}).length;
+
+  var order={pending:0,confirmed:1,done:2,cancelled:3};
+  var visible=bookings.filter(function(b){return deskFilter==="all"||b.status===deskFilter;})
+    .sort(function(a,b){return order[a.status]-order[b.status]||
+      (a.visitDate+a.visitTime).localeCompare(b.visitDate+b.visitTime);});
+  var box=document.getElementById("booking-list");
+  if(!visible.length){box.innerHTML='<div class="empty">No bookings here yet.</div>';return;}
+  box.innerHTML=visible.map(function(b){
+    var acts="";
+    if(b.status==="pending") acts+='<button class="go" data-act="confirmed" data-id="'+b.id+'">Confirm</button>';
+    if(b.status==="confirmed") acts+='<button class="go" data-act="done" data-id="'+b.id+'">Mark visit done</button>';
+    if(b.status==="pending"||b.status==="confirmed"){
+      acts+='<a target="_blank" rel="noopener" href="'+reminderLink(b)+'">WhatsApp '+(b.status==="confirmed"?"reminder":"patient")+'</a>';
+      acts+='<button data-act="cancelled" data-id="'+b.id+'">Cancel</button>';
+    }
+    acts+='<button data-resched="'+b.id+'">'+(b.status==="done"||b.status==="cancelled"?"Rebook":"Reschedule")+'</button>';
+    var dayOpts="",slotOpts="";
+    for(var i=0;i<14;i++){var d=addDays(i),s=iso(d);
+      dayOpts+='<option value="'+s+'"'+(s===b.visitDate?" selected":"")+'>'+d.toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short"})+'</option>';}
+    SLOTS.forEach(function(t){slotOpts+='<option value="'+t+'"'+(t===b.visitTime?" selected":"")+'>'+timeLabel(t)+'</option>';});
+    return '<article class="booking"><div class="top"><div><h3>'+esc(b.patientName)+'</h3>'+
+      '<div class="meta">'+esc(b.service)+' · '+esc(b.clinicName)+'<br>'+
+      esc(prettyDate(b.visitDate))+' at '+esc(timeLabel(b.visitTime))+' · Ref '+esc(b.reference)+'<br>'+
+      esc(b.phone)+(b.note?' · “'+esc(b.note)+'”':"")+'</div></div>'+
+      '<span class="pill '+b.status+'">'+STATUS_LABEL[b.status]+'</span></div>'+
+      '<div class="acts">'+acts+'</div>'+
+      '<div class="resched" id="resched-'+b.id+'"><select id="rd-'+b.id+'" aria-label="New day">'+dayOpts+'</select>'+
+      '<select id="rt-'+b.id+'" aria-label="New time">'+slotOpts+'</select>'+
+      '<button class="go" data-save-resched="'+b.id+'" style="border:0;background:var(--accent);color:var(--on-accent);border-radius:11px;padding:10px 16px;font-weight:800">Save new time</button></div></article>';
+  }).join("");
+
+  box.querySelectorAll("[data-act]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var b=bookings.find(function(x){return x.id===+btn.getAttribute("data-id");});
+      if(b)b.status=btn.getAttribute("data-act");
+      renderDesk();renderSlots();
+    });
+  });
+  box.querySelectorAll("[data-resched]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      document.getElementById("resched-"+btn.getAttribute("data-resched")).classList.toggle("open");
+    });
+  });
+  box.querySelectorAll("[data-save-resched]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=+btn.getAttribute("data-save-resched");
+      var b=bookings.find(function(x){return x.id===id;});
+      b.visitDate=document.getElementById("rd-"+id).value;
+      b.visitTime=document.getElementById("rt-"+id).value;
+      if(b.status==="done"||b.status==="cancelled")b.status="pending";
+      renderDesk();renderSlots();
+    });
+  });
+}
+renderDesk();
+</script>
+</body>
+</html>
